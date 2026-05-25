@@ -1,0 +1,98 @@
+{
+  "artifact_type": "document",
+  "schema_version": "1.0",
+  "title": "Acme Q3 Business Review",
+  "file_name": "acme-q3-review.docx",
+  "metadata": {
+    "author": "Splotch",
+    "audience": "Executive team"
+  },
+  "theme": {
+    "font_family": "Aptos",
+    "font_family_heading": "Aptos Display",
+    "font_size_base": "11pt",
+    "color_palette": {
+      "primary": "#1A3D5C",
+      "accent": "#D8A24A",
+      "success": "#1F8A4C",
+      "danger": "#C0392B",
+      "muted": "#7C7C7C"
+    }
+  },
+  "page": {
+    "size": "letter",
+    "orientation": "portrait",
+    "margins": { "top": "1in", "bottom": "1in", "left": "1in", "right": "1in" }
+  },
+  "body": [
+    {
+      "type": "heading",
+      "level": 1,
+      "text": "Q3 Business Review"
+    },
+    {
+      "type": "paragraph",
+      "text": [
+        { "type": "text", "text": "Revenue grew " },
+        { "type": "text", "text": "18% quarter-over-quarter", "style": { "bold": true, "color": "theme.success" } },
+        { "type": "text", "text": ", driven by subscription expansion. This review covers performance, risks, and the plan for Q4." }
+      ]
+    },
+    {
+      "type": "callout",
+      "variant": "success",
+      "title": "Headline",
+      "body": [
+        { "type": "paragraph", "text": "Best quarter on record: $173K total revenue, 94% gross retention." }
+      ]
+    },
+    {
+      "type": "heading",
+      "level": 2,
+      "text": "Revenue by line"
+    },
+    {
+      "type": "table",
+      "columns": [
+        { "key": "line", "label": "Revenue line", "width": "3in" },
+        { "key": "q2", "label": "Q2", "align": "right" },
+        { "key": "q3", "label": "Q3", "align": "right" },
+        { "key": "delta", "label": "Change", "align": "right" }
+      ],
+      "rows": [
+        { "line": "Subscriptions", "q2": "$101,000", "q3": "$120,000", "delta": "+18.8%" },
+        { "line": "Services", "q2": "$42,000", "q3": "$45,000", "delta": "+7.1%" },
+        { "line": "Other", "q2": "$4,500", "q3": "$8,000", "delta": "+77.8%" }
+      ],
+      "banded": true,
+      "header_style": { "background_color": "theme.primary", "color": "#FFFFFF", "bold": true }
+    },
+    {
+      "type": "heading",
+      "level": 2,
+      "text": "Risks"
+    },
+    {
+      "type": "bullet_list",
+      "items": [
+        { "text": "Two enterprise renewals slip into Q4 — $22K at risk." },
+        { "text": "Support backlog up 30%; hiring in progress.",
+          "children": [ { "text": "Two new agents start in week 2 of Q4." } ] }
+      ]
+    },
+    {
+      "type": "blockquote",
+      "text": "We are one enterprise logo away from our best year ever.",
+      "attribution": "VP Sales"
+    },
+    { "type": "divider" },
+    {
+      "type": "signature_block",
+      "columns": 2,
+      "lines": [
+        { "name": "Jane Doe", "role": "Chief Executive Officer" },
+        { "name": "John Roe", "role": "Chief Financial Officer" }
+      ]
+    }
+  ]
+}

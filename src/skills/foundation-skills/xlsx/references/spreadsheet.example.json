@@ -1,0 +1,49 @@
+{
+  "artifact_type": "spreadsheet",
+  "schema_version": "1.0",
+  "title": "Q3 Budget Tracker",
+  "file_name": "q3-budget.xlsx",
+  "theme": {
+    "color_palette": { "primary": "#1A3D5C", "accent": "#D8A24A" }
+  },
+  "sheets": [
+    {
+      "name": "Expenses",
+      "freeze_header": true,
+      "banded": true,
+      "header_style": { "fill": "theme.primary", "color": "#FFFFFF", "bold": true },
+      "columns": [
+        { "key": "category", "label": "Category", "type": "text", "width": 26 },
+        { "key": "owner", "label": "Owner", "type": "text", "width": 16 },
+        { "key": "budget", "label": "Budget", "type": "currency", "width": 14 },
+        { "key": "actual", "label": "Actual", "type": "currency", "width": 14 },
+        { "key": "variance", "label": "Variance", "type": "currency", "width": 14 },
+        { "key": "pct_used", "label": "% Used", "type": "percent", "width": 12 }
+      ],
+      "rows": [
+        { "category": "Salaries", "owner": "People", "budget": 90000, "actual": 88500, "variance": 1500, "pct_used": 0.983 },
+        { "category": "Marketing", "owner": "Growth", "budget": 30000, "actual": 33200, "variance": -3200, "pct_used": 1.107 },
+        { "category": "Tooling", "owner": "Eng", "budget": 12000, "actual": 9800, "variance": 2200, "pct_used": 0.817 },
+        { "category": "Travel", "owner": "Sales", "budget": 8000, "actual": 6400, "variance": 1600, "pct_used": 0.8 }
+      ],
+      "summary": [
+        {
+          "label": "Total",
+          "formula": { "budget": "SUM(budget)", "actual": "SUM(actual)", "variance": "SUM(variance)" },
+          "style": { "bold": true, "border": "top" }
+        }
+      ]
+    },
+    {
+      "name": "Notes",
+      "cells": [
+        { "ref": "A1", "value": "Assumptions", "style": { "bold": true, "font_size": "14pt", "color": "theme.primary" } },
+        { "ref": "A3", "value": "Marketing over budget due to Q3 launch campaign." },
+        { "ref": "A4", "value": "Tooling underspend will roll forward to Q4." },
+        { "ref": "A6", "value": "Prepared by:" },
+        { "ref": "B6", "value": "Finance team", "style": { "italic": true } }
+      ],
+      "column_widths": { "A": 40, "B": 20 }
+    }
+  ]
+}
