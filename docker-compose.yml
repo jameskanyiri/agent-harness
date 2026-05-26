@@ -1,0 +1,60 @@
+# Self-contained local stack for the agent-harness LangGraph server.
+# Mirrors splotch-agent's compose (bundled redis + postgres so a single
+# `docker compose up` works with no external services), adapted to this
+# Python project: build context is this folder (langgraph.json deps are
+# ["."]), and secrets come from `.env` via env_file.
+#
+#   cp .env.example .env   # fill in ANTHROPIC_API_KEY etc.
+#   docker compose up --build
+#   # LangGraph API on http://localhost:8124
+volumes:
+  langgraph-data:
+    driver: local
+
+services:
+  langgraph-redis:
+    image: redis:6
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 1s
+      retries: 5
+
+  langgraph-postgres:
+    image: postgres:16
+    ports:
+      - "0:5432" # random host port -> container 5432
+    environment:
+      POSTGRES_DB: postgres
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    volumes:
+      - langgraph-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "postgres"]
+      start_period: 10s
+      timeout: 1s
+      retries: 5
+      interval: 5s
+
+  langgraph-api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: splotch_agent_harness
+    ports:
+      - "8124:8000" # host 8124 -> container 8000 (LangGraph API)
+    depends_on:
+      langgraph-redis:
+        condition: service_healthy
+      langgraph-postgres:
+        condition: service_healthy
+    # Infra wiring only. API keys (ANTHROPIC_API_KEY, OPENAI_API_KEY),
+    # API_BASE_URL, and LANGSMITH_* are provided by .env via env_file —
+    # keep them out of this file.
+    environment:
+      REDIS_URI: redis://langgraph-redis:6379
+      POSTGRES_URI: postgres://postgres:postgres@langgraph-postgres:5432/postgres?sslmode=disable
+      DATABASE_URI: postgres://postgres:postgres@langgraph-postgres:5432/postgres?sslmode=disable
+    env_file:
+      - .env

@@ -22,6 +22,7 @@ from src.middleware.filesystem_middleware.tools.ls_tool import ls
 from src.middleware.filesystem_middleware.tools.parse_document_tool import parse_document
 from src.middleware.filesystem_middleware.tools.read_file_tool import read_file
 from src.middleware.filesystem_middleware.tools.render_artifact_tool import render_artifact
+from src.middleware.filesystem_middleware.tools.share_artifact_tool import share_artifact
 from src.middleware.filesystem_middleware.tools.write_file_tool import write_file
 from src.middleware.filesystem_middleware.utils import (
     create_file_data,
@@ -81,6 +82,7 @@ class FilesystemMiddleware(AgentMiddleware[FilesystemState, ContextT]):
             parse_document,
             create_document,
             render_artifact,
+            share_artifact,
         ]
 
     # ── System prompt injection ──────────────────────────────────────────────

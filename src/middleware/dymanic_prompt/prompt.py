@@ -145,11 +145,26 @@ def _identity(context: Context) -> str:
 
 
 def _runtime_context(context: Context) -> str:
-    """Grounding facts for THIS run."""
+    """Grounding facts for THIS run.
+
+    Surfaces the identifiers the agent must pass to the product API — chiefly
+    the caller's own user id — so it uses the real value instead of guessing a
+    placeholder and burning turns recovering from a 403.
+    """
     lines: list[str] = []
 
     if context.user_name and context.user_name != "No user name":
         lines.append(f"- You are assisting {context.user_name}.")
+
+    if context.user_id:
+        lines.append(
+            f"- You are acting as the signed-in user, whose id is `{context.user_id}`. "
+            "When a product endpoint needs the caller's user id, pass this exact value — "
+            "never a placeholder like 'self' or 'me'."
+        )
+
+    if context.organization_id:
+        lines.append(f"- The active organization id is `{context.organization_id}`.")
 
     lines.append(f"- Today's date is {date.today().isoformat()}.")
 

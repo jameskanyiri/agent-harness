@@ -33,7 +33,7 @@ def parse_document(
     file_path: str,
     activity: Annotated[str, ACTIVITY_PARAM_DESCRIPTION],
     format_hint: Literal["pdf", "docx", "xlsx", "pptx"] | None = None,
-    output: Literal["markdown", "text", "json"] = "markdown",
+    output: Literal["markdown", "text", "json", "structure"] = "markdown",
     sheet: str | None = None,
     max_rows: int | None = None,
     runtime: ToolRuntime[Any, FilesystemState] = None,
@@ -66,7 +66,7 @@ def parse_document(
         )
 
     # Large: save to the VFS and return a preview + path.
-    ext = "json" if output == "json" else "md"
+    ext = "json" if output in ("json", "structure") else "md"
     name = os.path.splitext(os.path.basename(file_path))[0]
     out_path = f"{PARSED_DOCUMENTS_PREFIX}/{name}.{ext}"
     preview = make_preview(parsed)

@@ -67,7 +67,8 @@ PARSE_DOCUMENT_TOOL_DESCRIPTION = """Extract the readable content of a Word, Exc
 
 The model cannot read xlsx/docx/pptx binaries directly — use this to turn them into text/markdown/json it can reason over. (Images and PDFs can also be viewed directly with `read_file`; use this when you want extracted text instead.)
 
-- `output`: `markdown` (default), `text`, or `json`.
+- `output`: `markdown` (default), `text`, `json`, or `structure`.
+- `output="structure"` (docx only): returns the document's VISUAL DESIGN as JSON — `theme` color palette, default + `Heading1..9` and named-style fonts/colors/sizes, `page` geometry (size + margins, inches), table fill colors, and image count. This is how you lift a template's branding (colors + fonts + layout) to mirror it; the other modes return body text only and do NOT include styling.
 - `format_hint`: force a format (`docx`/`xlsx`/`pptx`/`pdf`) if the extension is missing or ambiguous.
 - Excel only: `sheet` to parse one sheet, `max_rows` to cap rows.
 
@@ -95,3 +96,12 @@ Workflow (see the docx/xlsx skills for the full plan-first process):
 - Validates the spec first; on errors, returns the exact field paths to fix (with "did you mean" hints) and renders nothing.
 - On success, writes the rendered binary to `/artifacts/{id}/exports/{file_name}` and returns that path + byte size.
 - Re-render any time after editing the spec; the export is overwritten."""
+
+SHARE_ARTIFACT_TOOL_DESCRIPTION = """Render an artifact spec and share it as a downloadable file the user can open.
+
+Use this when the user wants to *see, download, or preview* a finished document/spreadsheet — `render_artifact` only writes the file into the agent's scratch filesystem, which the user can't open. `share_artifact` renders the spec, uploads the file, and returns a real `download_url` to put in your reply.
+
+- `file_path`: the artifact spec path `/artifacts/{id}/artifact.json` (NOT a version or export path). Write/validate the spec first with `write_file` / `edit_file`.
+- Re-renders fresh from the current spec each call, so it always reflects your latest edits.
+- On success returns JSON `{ ok: true, file_name, mime_type, download_url, size_bytes, expires_in_seconds, ... }`. Give the user the link; it expires after a few days.
+- On failure returns `{ ok: false, code, error }` (e.g. `invalid_spec`, `render_failed`, `permission_denied`). Fix the spec or surface the error."""

@@ -17,20 +17,20 @@ if TYPE_CHECKING:
     from src.context.context import Context
 
 
-def base_url(context: Context | None) -> str:
-    """Product API base URL: `context.api_base_url`, else the API_BASE_URL env var."""
-    url = getattr(context, "api_base_url", None) or os.environ.get("API_BASE_URL", "")
+def base_url() -> str:
+    """Product API base URL, from the API_BASE_URL env var (the only source)."""
+    url = os.environ.get("API_BASE_URL", "")
     return url.rstrip("/") if url else ""
 
 
-def resolve_url(context: Context | None, endpoint: str) -> str | None:
+def resolve_url(endpoint: str) -> str | None:
     """Full URL for `endpoint`. Absolute http(s) passes through; else join base URL.
 
     Returns None when no base URL is configured and the endpoint isn't absolute.
     """
     if endpoint.startswith(("http://", "https://")):
         return endpoint
-    base = base_url(context)
+    base = base_url()
     if not base:
         return None
     path = endpoint if endpoint.startswith("/") else f"/{endpoint}"

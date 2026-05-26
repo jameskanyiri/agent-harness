@@ -1,6 +1,6 @@
 ---
 name: docx
-description: Use when the user wants to read, create, or revise a Word document (.docx) — reports, letters, briefs, proposals, memos, formatted text deliverables. Triggers include "Word doc", "docx", "write up a report/letter/proposal", "summarize this into a document", "turn this into a Word file", or reading the contents of an existing .docx.
+description: Use when the user wants to read, create, revise, or FILL a Word document (.docx) — reports, letters, briefs, proposals, memos, forms, formatted text deliverables — OR whenever a .docx is uploaded or supplied as a template to mirror, fill in, or match. Triggers include "Word doc", "docx", "write up a report/letter/proposal", "summarize this into a document", "turn this into a Word file", "fill this in", "complete this form/template", "use this template", "follow this format/document", "match this document", "rebuild this", or reading the contents of an existing .docx. Whenever a .docx is provided and the user wants to fill or mirror it, read this skill's "Mirroring or filling a provided template" section.
 ---
 
 # DOCX Skill
@@ -27,6 +27,34 @@ Almost always, when the user wants a real deliverable: report, proposal, letter,
 5. **Render.** `render_artifact("/artifacts/{id}/artifact.json")` → it validates and writes the `.docx` to `/artifacts/{id}/exports/{file_name}`.
 6. **Verify.** `parse_document` the export and confirm the headings/tables/text landed. Iterate on the spec and re-render if anything is off.
 7. **Report** the export path + a short summary. The file is a binary deliverable — don't paste it inline.
+
+## Mirroring or filling a provided template
+
+When a template `.docx` is supplied — or the user says "use this template", "follow this format", "match this document", "fill this in", or "complete this form" — **the template is the authority for layout. Do not invent your own structure.** Mirror it. This is the most common way to get the template wrong, so be deliberate.
+
+**1. Extract the skeleton AND the styling.** Read the template twice:
+- `parse_document(template_path, output="json")` → `{paragraphs: [{type, level, text}], tables: [{headers, rows}]}`: every heading (with its level), every paragraph, and every table, in document order. If it was saved to `/parsed_documents/…`, page through the whole thing with `read_file` — don't work from a partial read.
+- `parse_document(template_path, output="structure")` → the visual design as JSON: `theme` (color slots), `defaults` (base font + size), `headings` (Heading1..9 fonts/colors/sizes), `namedStyles` (Title/Subtitle/…), `page` (size + margins in inches), and table fill colors. This is what lets you match the branding, not just the words.
+
+**2. Reproduce the skeleton exactly in the spec.**
+- Same sections, in the **same order**, at the **same heading levels**. Never add, drop, rename, merge, split, or reorder sections the template has.
+- Same tables, with the **same columns and header labels**, in the same place. Keep the rows that are meant to be filled.
+- Copy every piece of static/boilerplate text **verbatim** — section titles, labels, legal lines, fixed sentences, instructions. Do not paraphrase or "improve" the template's wording.
+
+**3. Match the styling from `output="structure"` — required, not optional.** A template job MUST call `parse_document(output="structure")` and drive the spec's `theme`/`page` from it. Never leave the default theme in place when a template was provided.
+- `theme.color_palette` (values are 6-digit hex, no `#`): set `primary` ← the `Heading1`/`Title` style `color` if it has one, else `accent1`; `accent` ← `accent2` (else `accent1`); `text` ← `dark1`; `bg` ← `light1`; `neutral`/`muted` ← `dark2` (or a mid grey). Set every key you have a source for — don't set some and leave the rest at default.
+- Fonts: `theme.font_family` ← `defaults.font`; `theme.font_family_heading` ← the `Heading1` style's font (fall back to `defaults.font`); `theme.font_size_base` ← `defaults.sizePt`. A `theme:<name>` value (e.g. `theme:minorHAnsi`) means the template used its theme font — pick a clean matching sans body font, don't write the literal token.
+- `page`: set the size and `margins` (top/right/bottom/left, inches) from `page`.
+- **Make the colors actually appear — setting the palette is not enough.** A palette no block references just renders as plain black text. Reference the tokens where color shows: headings carry `theme.primary` (or the extracted `Heading` color); tables set `header_style.background_color` to a `tables.shadings` fill (or `theme.primary`) with `banded: true`; callouts/dividers/accents use `theme.accent`.
+- **Self-check the colors before you render** (this is the only color check you get): `parse_document` cannot read colors back out of a rendered `.docx`, so you can NOT verify them by re-parsing the export. Instead confirm by construction — each `color_palette` hex equals the value you extracted from the template, and the heading/table blocks reference those tokens. If you skipped `output="structure"` or left default colors, the document is wrong — go back and fix it.
+
+**4. Fill — the default when a template is given.** Treat the template as a form. Identify its variable fields: placeholders like `{{company}}`, `[DATE]`, `__________`, `<value>`, `XXXX`, "TBD"; "Label:" lines with a blank/stub value; and empty cells under a table header. Replace **only those** with values explicitly supplied in the job inputs / splotches. Leave everything else exactly as written.
+- **Never invent** a missing value — no fabricated invoice numbers, dates, rates, totals, names, or addresses. If a required field has no supplied value, leave it as a clearly-marked blank (e.g. keep the placeholder) and ask **one** batched `ask_question` listing every missing field. Filling a form with plausible-looking fake data is the worst failure mode here.
+- Put the splotch content into the section it belongs to. If a template section has no matching input, keep its boilerplate and blank the variable parts rather than padding it with invented prose.
+
+**5. What still won't carry over.** `output="structure"` gives you the palette, fonts, page geometry, and table fills — but **not** embedded images/logos or headers/footers (`parse_document` can't extract those). Reproduce structure, text, and styling faithfully; if the template had a logo or a running header/footer, say so plainly rather than pretending it was reproduced.
+
+**6. Verify against the template.** After `render_artifact`, `parse_document` the export and check it section-by-section against the template's skeleton: every section present and in order, every table present with its columns, static text intact, and every variable field either filled from supplied data or left as a marked blank. If anything is missing, reordered, or paraphrased, fix the spec and re-render — don't ship a doc that drifts from the template. (This re-parse covers structure, text, and fills only — **not** colors or fonts, which you already locked in by construction in step 3; the re-parse will never catch a wrong color, so step 3's self-check is what guards styling.)
 
 ## Block catalog (most-used)
 

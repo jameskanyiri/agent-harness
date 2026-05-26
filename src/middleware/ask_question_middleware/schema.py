@@ -1,18 +1,13 @@
 from pydantic import BaseModel, Field
 
 
-class Question(BaseModel):
-    """A single multiple-choice question for the user."""
+class Option(BaseModel):
+    """A single selectable answer option."""
 
-    question: str = Field(
-        description="The question shown to the user. Plain, non-technical language.",
+    label: str = Field(
+        min_length=1,
+        description="Short option label shown on the button (1–5 words).",
     )
-    options: list[str] = Field(
-        description="2 to 4 short answer choices (2–5 words each).",
-        min_length=2,
-        max_length=4,
-    )
-    multi_select: bool = Field(
-        default=False,
-        description="If true, the user may pick more than one option; otherwise exactly one.",
+    description: str = Field(
+        description="One-sentence explanation of what choosing this option means.",
     )

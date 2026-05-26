@@ -12,7 +12,7 @@ from typing import Any, Literal
 
 from src.middleware.filesystem_middleware.document_utils.formats import DocumentFormat
 
-ParseOutput = Literal["markdown", "text", "json"]
+ParseOutput = Literal["markdown", "text", "json", "structure"]
 
 
 def parse_document(
@@ -23,7 +23,12 @@ def parse_document(
     sheet: str | None = None,
     max_rows: int | None = None,
 ) -> str:
-    """Parse a document's bytes into markdown / plain text / JSON."""
+    """Parse a document's bytes into markdown / plain text / JSON / structure.
+
+    `output="structure"` is docx-only and returns the visual-design summary
+    (theme palette, default + heading fonts/colors, page geometry, table
+    fills) rather than the body text — use it to mirror a template's styling.
+    """
     if fmt == "docx":
         return _parse_docx(data, output)
     if fmt == "xlsx":
@@ -43,6 +48,13 @@ def _md_table(headers: list[str], rows: list[list[str]]) -> str:
 
 
 def _parse_docx(data: bytes, output: ParseOutput) -> str:
+    if output == "structure":
+        from src.middleware.filesystem_middleware.document_utils.docx_structure import (
+            extract_docx_structure,
+        )
+
+        return json.dumps(extract_docx_structure(data), ensure_ascii=False, indent=2)
+
     from docx import Document
 
     doc = Document(io.BytesIO(data))

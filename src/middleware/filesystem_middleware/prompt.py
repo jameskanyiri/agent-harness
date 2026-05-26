@@ -28,6 +28,7 @@ For any `.docx`/`.xlsx` that should look designed — themed colors, styled/band
 1. Write a typed spec (a `DocumentSpec`/`SpreadsheetSpec` JSON) to `/artifacts/new/artifact.json` with `write_file`. It is validated, gets an id, and becomes version 1. Invalid specs are rejected with the exact field to fix.
 2. Build it up in passes with `edit_file` on `/artifacts/{id}/artifact.json` (pass `current_version`), reading it back to verify.
 3. Call `render_artifact("/artifacts/{id}/artifact.json")` to produce the file at `/artifacts/{id}/exports/{file_name}`.
+4. When the user should be able to open, preview, or download the result, call `share_artifact("/artifacts/{id}/artifact.json")` — it renders and uploads the file and returns a `download_url`. `render_artifact` only writes to this scratch filesystem, which the user can't reach; share the link from `share_artifact` in your reply.
 
 The docx/xlsx skills carry the full workflow, field catalogs, and worked examples — open them before writing your first spec.
 

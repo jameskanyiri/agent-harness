@@ -12,9 +12,9 @@ from src.middleware.filesystem_middleware.state import FilesystemState
 class ApiMiddleware(AgentMiddleware[FilesystemState, ContextT]):
     """Create/read/update/delete tools that call the product's REST API.
 
-    Auth (`access_token`/`cookie`) and the base URL (`api_base_url`) come from the
-    run's Context. Large responses offload to the shared `files` VFS — read them
-    back with `read_file` (so pair this with FilesystemMiddleware).
+    Auth (`access_token`/`cookie`) comes from the run's Context; the base URL comes
+    from the `API_BASE_URL` env var. Large responses offload to the shared `files`
+    VFS — read them back with `read_file` (so pair this with FilesystemMiddleware).
 
     Run AFTER any middleware that *sets* the system message (DynamicPromptMiddleware),
     since it *appends* to the existing one.

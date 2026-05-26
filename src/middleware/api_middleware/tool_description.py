@@ -24,7 +24,8 @@ UPDATE_TOOL_DESCRIPTION = """Update a resource via the product's API (HTTP PATCH
 
 DELETE_TOOL_DESCRIPTION = """Delete a resource via the product's API (HTTP DELETE).
 
-- `endpoint`: absolute API path including the target id (e.g. '/v1/projects/{id}').
+- `endpoint`: absolute API path. Usually includes the target id (e.g. '/v1/projects/{id}').
+- `payload`: optional JSON body. Most deletes don't need one (the id is in the path/query), but some APIs read the id — or a list of ids for a batch delete — from the DELETE request body. Send it only when the endpoint's reference/skill says so.
 - `params`: optional query parameters.
 
 Deletion is destructive and usually irreversible — make sure the endpoint targets the intended resource, and confirm with the user when the request is ambiguous."""

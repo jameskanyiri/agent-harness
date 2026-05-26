@@ -3,7 +3,8 @@ from __future__ import annotations
 
 from typing import Literal, get_args
 
-from pydantic import BaseModel, Field, field_validator
+from pydantic import BaseModel, ConfigDict, Field, field_validator
+from pydantic.alias_generators import to_camel
 
 from .prompt import DEFAULT_PRODUCT_NAME
 
@@ -29,7 +30,23 @@ DEFAULT_MODEL: SupportedModel = "anthropic:claude-opus-4-7"
 
 
 class Context(BaseModel):
-    """Common runtime context shared by every host app. Subclass to extend."""
+    """Common runtime context shared by every host app. Subclass to extend.
+
+    Hosts send this context as JSON with **camelCase** keys (the web client
+    forwards `userId`, `organizationId`, `modelId`, …). The LangGraph server
+    validates the incoming context against this model's JSON schema *before* the
+    graph runs, and that schema is built from each field's alias — so we generate
+    a camelCase alias for every field via `alias_generator=to_camel`. Without it,
+    camelCase keys are silently dropped at the API boundary (only `cookie` slipped
+    through, by matching its own name), leaving the agent without its user id.
+    `populate_by_name` keeps the snake_case field names usable from Python.
+    """
+
+    model_config = ConfigDict(
+        alias_generator=to_camel,
+        populate_by_name=True,
+        protected_namespaces=(),
+    )
 
     # ── Persona — who the agent is, per product ─────────────────────────────
     product: str | None = Field(
@@ -67,6 +84,8 @@ class Context(BaseModel):
         return self.product or DEFAULT_PRODUCT_NAME
 
     # ── Principal — who the agent is acting as ──────────────────────────────
+    # Aliases (userId, organizationId, …) come from the model-wide camelCase
+    # alias_generator above, so the web client's keys land here directly.
     user_id: str | None = Field(
         default=None,
         description="Stable ID of the user this run acts on behalf of.",
@@ -91,8 +110,11 @@ class Context(BaseModel):
     )
 
     # ── Model selection ─────────────────────────────────────────────────────
+    # The camelCase of "model" is just "model", but the web client sends "modelId"
+    # — so pin the alias explicitly (overriding the model-wide generator).
     model: SupportedModel = Field(
         default=DEFAULT_MODEL,
+        alias="modelId",
         description="Provider-qualified model id to route this run to. Must be one "
         f"of SUPPORTED_MODELS (spans OpenAI and Anthropic); defaults to {DEFAULT_MODEL}. "
         "Resolved by the LLM selector via LangChain's init_chat_model.",
@@ -101,9 +123,19 @@ class Context(BaseModel):
     @field_validator("model", mode="before")
     @classmethod
     def _coerce_supported_model(cls, value: object) -> object:
-        """Fall back to the default for unknown/None values from clients."""
+        """Resolve the run's model id, tolerating the shapes clients send.
+
+        Accepts a fully-qualified id ("anthropic:claude-opus-4-7") or a bare
+        name without the provider prefix ("claude-opus-4-7" — what the web
+        client sends as `modelId`). Unknown or missing values fall back to the
+        default so a run never fails on model selection.
+        """
         if value in SUPPORTED_MODELS:
             return value
+        if isinstance(value, str):
+            for supported in SUPPORTED_MODELS:
+                if supported.split(":", 1)[1] == value:
+                    return supported
         return DEFAULT_MODEL
 
     # ── Auth — pluggable; populate only what your backend needs ─────────────
@@ -125,11 +157,8 @@ class Context(BaseModel):
     )
 
     # ── Product API ──────────────────────────────────────────────────────────
-    api_base_url: str | None = Field(
-        default=None,
-        description="Base URL of the product API the api tools (create/read/update/"
-        "delete) call. Falls back to the API_BASE_URL env var when unset. Ignored "
-        "for endpoints already given as absolute http(s):// URLs.",
-    )
+    # The api tools' base URL is infrastructure config, not per-run context: it
+    # comes only from the API_BASE_URL env var (see api_middleware/http.py), so
+    # there is intentionally no api_base_url field here.
  
  

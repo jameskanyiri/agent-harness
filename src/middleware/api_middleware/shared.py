@@ -62,11 +62,11 @@ def execute_request(
     the status and a truncated body.
     """
     context = getattr(runtime, "context", None)
-    url = resolve_url(context, endpoint)
+    url = resolve_url(endpoint)
     if url is None:
         return _error(
-            f"[{tool_name}] No API base URL configured. Set context.api_base_url or the "
-            f"API_BASE_URL env var, or pass an absolute http(s):// endpoint. Got: {endpoint!r}",
+            f"[{tool_name}] No API base URL configured. Set the API_BASE_URL env var, "
+            f"or pass an absolute http(s):// endpoint. Got: {endpoint!r}",
             runtime.tool_call_id,
             tool_name,
         )
